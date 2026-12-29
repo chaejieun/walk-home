@@ -1,0 +1,29 @@
+# 걸어서 퇴근
+
+> 고진감래: 고용해주셔서 진짜 감사하지만 집에 갈래
+
+![걸어서 퇴근](og.png)
+
+출근하면 서울에서 출발해 퇴근할 때까지 지구를 걷는 위젯입니다. 가고 싶은 도시를 고르면 퇴근 시간에 도착하고, 가는 길에 지나는 나라의 음식을 먹습니다.
+
+**바로 해보기:** https://chaejieun.github.io/walk-home/
+
+## 위젯으로 쓰기
+
+- **브라우저:** 크롬이나 엣지로 위 주소를 열고 `위젯으로 띄우기`를 누릅니다.
+- **윈도우 앱:** [Releases](https://github.com/chaejieun/walk-home/releases)에서 exe를 받습니다. 서명이 없어서 처음 실행할 때 윈도우 경고가 뜰 수 있습니다.
+
+## 개인정보
+
+회사 위치, 근무 시간, 멘트와 기록은 사용하는 기기에만 저장되고 서버로 보내지 않습니다. 웹 버전은 글꼴과 3D 라이브러리를 jsDelivr에서 받습니다.
+
+## 개발
+
+웹은 `index.html`을 정적 서버로 열면 됩니다. 윈도우 앱은 `widget` 폴더에서 `npm install` 후 `npm start`로 실행합니다. `v1.0.0` 같은 태그를 올리면 GitHub Actions가 exe를 만들어 Releases에 올립니다.
+
+## 사용한 자료
+
+- 지구 사진: NASA Blue Marble
+- 나라 경계: Natural Earth ([world-atlas](https://github.com/topojson/world-atlas))
+- 3D: [three.js](https://threejs.org) (MIT)
+- 글꼴: [Galmuri](https://galmuri.quiple.dev) (OFL)

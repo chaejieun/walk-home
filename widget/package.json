@@ -1,0 +1,35 @@
+{
+  "name": "walk-home",
+  "productName": "걸어서 퇴근",
+  "version": "1.0.0",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "prepare-app": "node -e \"const f=require('fs');f.mkdirSync('app',{recursive:true});for(const n of ['index.html','data.js','three.min.js'])f.copyFileSync(n==='three.min.js'?'node_modules/three/build/'+n:'../'+n,'app/'+n);const p='app/index.html';f.writeFileSync(p,f.readFileSync(p,'utf8').replace('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js','three.min.js'))\"",
+    "start": "npm run prepare-app && electron .",
+    "dist": "npm run prepare-app && electron-builder --win portable --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "three": "0.160.0"
+  },
+  "build": {
+    "appId": "io.github.chaejieun.walkhome",
+    "files": [
+      "main.js",
+      "preload.js",
+      "app/**",
+      "!node_modules/**"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "../icon.png"
+    },
+    "portable": {
+      "artifactName": "walk-home-${version}.exe"
+    }
+  },
+  "description": "서울에서 출발해 걸어서 퇴근하는 윈도우 위젯",
+  "author": "채채"
+}
