@@ -1,7 +1,11 @@
 name: 윈도우 위젯 만들기
+# main에 올리면 exe가 만들어지는지 시험만 하고,
+# Actions 화면에서 Run workflow를 누르면 Releases에 공개한다.
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths: ['index.html', 'data.js', 'icon.png', 'widget/**', '.github/workflows/release.yml']
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
@@ -17,8 +21,16 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm run dist
-      - name: 릴리스에 올리기
+      - uses: actions/upload-artifact@v4
+        with:
+          name: walk-home-windows
+          path: widget/dist/*.exe
+          if-no-files-found: error
+      - name: Releases에 공개
+        if: github.event_name == 'workflow_dispatch'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/*.exe --title "걸어서 퇴근 $GITHUB_REF_NAME" --generate-notes
+        run: |
+          V="v$(node -p "require('./package.json').version")"
+          gh release create "$V" dist/*.exe --target "$GITHUB_SHA" --title "걸어서 퇴근 $V" --generate-notes

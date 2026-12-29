@@ -19,7 +19,7 @@
 
 ## 개발
 
-웹은 `index.html`을 정적 서버로 열면 됩니다. 윈도우 앱은 `widget` 폴더에서 `npm install` 후 `npm start`로 실행합니다. `v1.0.0` 같은 태그를 올리면 GitHub Actions가 exe를 만들어 Releases에 올립니다.
+웹은 `index.html`을 정적 서버로 열면 됩니다. 윈도우 앱은 `widget` 폴더에서 `npm install` 후 `npm start`로 실행합니다. 새 exe를 공개하려면 `widget/package.json`의 version을 올리고 Actions의 `윈도우 위젯 만들기`에서 Run workflow를 누릅니다.
 
 ## 사용한 자료
 
