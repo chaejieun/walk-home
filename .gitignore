@@ -1,3 +1,6 @@
 node_modules/
 widget/app/
 widget/dist/
+xcuserdata/
+ios/build/
+.DS_Store

@@ -1,0 +1,45 @@
+name: 아이폰 앱 확인
+# 앱과 위젯이 빌드되는지, 테스트가 통과하는지 본다. 앱스토어에는 올리지 않는다.
+on:
+  pull_request:
+    paths: ['ios/**', '.github/workflows/ios.yml']
+  push:
+    branches: [main]
+    paths: ['ios/**', '.github/workflows/ios.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+      - name: 빌드하고 테스트하기
+        run: |
+          xcodebuild -version
+          DEVICE=$(xcrun simctl list devices available iPhone | grep -oE '[0-9A-F-]{36}' | head -1)
+          set -o pipefail
+          xcodebuild test -project WalkHome.xcodeproj -scheme WalkHome \
+            -destination "platform=iOS Simulator,id=$DEVICE" CODE_SIGNING_ALLOWED=NO 2>&1 \
+            | tee /tmp/build.log | grep -E "error:|warning:|Test Case.*(failed|passed)|\*\* |Executed" || (tail -40 /tmp/build.log; exit 1)
+      - name: 앱 화면 찍기
+        if: success()
+        run: |
+          DEVICE=$(xcrun simctl list devices available iPhone | grep -oE '[0-9A-F-]{36}' | head -1)
+          APP=$(find ~/Library/Developer/Xcode/DerivedData -path '*Debug-iphonesimulator/WalkHome.app' -maxdepth 6 | head -1)
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl install "$DEVICE" "$APP"
+          for SHEET in none closet settings; do
+            xcrun simctl launch --terminate-running-process "$DEVICE" com.chae.WalkHome -sheet $SHEET
+            sleep 8
+            xcrun simctl io "$DEVICE" screenshot "/tmp/walk-home-snapshots/run-$SHEET.png"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-snapshots
+          path: /tmp/walk-home-snapshots
+          retention-days: 14

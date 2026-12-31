@@ -26,6 +26,8 @@
 
 웹은 `index.html`을 정적 서버로 열면 됩니다. 윈도우 앱은 `widget` 폴더에서 `npm install` 후 `npm start`로 실행합니다. 새 exe를 공개하려면 `widget/package.json`의 version을 올리고 Actions의 `윈도우 위젯 만들기`에서 Run workflow를 누릅니다.
 
+아이폰 앱은 `ios` 폴더에 있습니다. 여는 법은 [ios/README.md](ios/README.md)를 보세요.
+
 ## 사용한 자료
 
 - 지구 사진: NASA Blue Marble
