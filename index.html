@@ -27,7 +27,7 @@ button.go{background:#ffd84a;color:#141a33}
 #stage{position:fixed;inset:0;transition:background 1s}
 #stage canvas{position:absolute;inset:0;display:block}
 #gl{width:100%;height:100%;cursor:grab;touch-action:none}
-#map,#route{width:100%;height:100%;pointer-events:none}
+#map,#route,#fx{width:100%;height:100%;pointer-events:none}
 #zoom{position:fixed;right:16px;top:76px;display:grid;gap:6px}
 #zoom button{width:58px;padding:0;font-size:14px}#zoom .z{font-size:22px}
 #zoom button[aria-pressed=true]{background:#ffd84a;color:#141a33}
@@ -83,6 +83,15 @@ dialog input[type=checkbox]{width:24px;height:24px;accent-color:#141a33}
 #log small{display:block;font-size:14px;color:#4a5474}
 </style>
 <style>
+/* 퇴근 1시간 전부터 */
+#top>div{transition:background .6s,color .4s}
+html.hurry #top>div{background:#ffd84af2;color:#141a33}.hurry .tiny #tline,.hurry.tiny #tline{color:#7a2413}
+html.last10 #top>div{background:#ff4d3df2;color:#fff}.last10 .tiny #tline,.last10.tiny #tline{color:#fff}
+.hurry #bar i{background:repeating-linear-gradient(90deg,#ffd84a 0 8px,#ff7a2f 8px 16px)}
+@keyframes thump{0%,40%,100%{transform:scale(1)}15%{transform:scale(1.09)}28%{transform:scale(1.02)}}
+.hurry #left{animation:thump 2s infinite;transform-origin:left center}.last10 #left{animation-duration:1s}
+html.home #top>div{background:#1fa463f2;color:#fff}
+@media(prefers-reduced-motion:reduce){.hurry #left{animation:none}}
 /* 작은 창(위젯) */
 #install{display:block;width:100%;margin-top:8px;background:#ffd84a;color:#141a33}
 .app #top{app-region:drag;pointer-events:auto;cursor:move}
@@ -132,7 +141,7 @@ dialog input[type=checkbox]{width:24px;height:24px;accent-color:#141a33}
 .tiny #cap{display:none}
 .tiny #left{font-size:22px}
 .tiny #tline{display:block;font-size:12px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ffd84a}
-.tiny #open{display:block!important;position:absolute;right:0;bottom:0;min-height:26px;padding:0 7px;font-size:12px;background:#2c386b}
+.hurry .tiny #tline{font-weight:400}.tiny #open{display:block!important;position:absolute;right:0;bottom:0;min-height:26px;padding:0 7px;font-size:12px;background:#2c386b}
 .tiny #left,.tiny #tline{padding-right:34px;text-align:left}
 .app.tiny #stage{app-region:drag}
 .host #quick{display:flex}
@@ -150,7 +159,7 @@ dialog input[type=checkbox]{width:24px;height:24px;accent-color:#141a33}
 </style>
 </head>
 <body>
-<div id="stage"><canvas id="gl" aria-label="걸어가는 사람이 있는 지구본"></canvas><canvas id="map" aria-hidden="true"></canvas><canvas id="route" aria-hidden="true"></canvas><canvas id="me" width="18" height="22" aria-hidden="true"></canvas><div id="say"></div></div>
+<div id="stage"><canvas id="gl" aria-label="걸어가는 사람이 있는 지구본"></canvas><canvas id="map" aria-hidden="true"></canvas><canvas id="route" aria-hidden="true"></canvas><canvas id="fx" aria-hidden="true"></canvas><canvas id="me" width="18" height="22" aria-hidden="true"></canvas><div id="say"></div></div>
 <header id="top"><div><p id="cap">퇴근까지</p><p id="left"></p><p id="tline"></p></div><button id="open">설정</button></header>
 <nav id="zoom" aria-label="지도 크기"><button id="zin" class="z" aria-label="확대">+</button><button id="zout" class="z" aria-label="축소">-</button><button id="zroad">오늘 길</button><button id="zearth">지구</button></nav>
 <section id="panel">
@@ -162,7 +171,7 @@ dialog input[type=checkbox]{width:24px;height:24px;accent-color:#141a33}
 <dialog id="set" aria-labelledby="st"><h2 id="st">설정</h2><div class="row" id="quick"><button id="qfast">하루 빨리감기</button><button id="qlog">여행 기록</button></div><fieldset><legend>누가 걸을까요?</legend><div class="who"></div><button type="button" id="dress2" style="width:100%;margin-top:6px">머리랑 옷 꾸미기</button></fieldset><fieldset><legend>내 멘트 (한 줄에 하나씩)</legend><textarea id="mine" maxlength="400" placeholder="오늘은 진짜 칼퇴한다" aria-label="내 멘트"></textarea></fieldset><fieldset id="home"><legend>출발 위치</legend><label>이름 <input id="hname" maxlength="10" placeholder="회사" autocomplete="off"></label><label>동네나 좌표 <input id="hwhere" list="towns" placeholder="마포구" autocomplete="off"></label><datalist id="towns"></datalist><div class="row"><button type="button" id="hmap">지도에서 찍기</button><button type="button" id="hgps" hidden>지금 내 위치</button></div><p id="homemsg" role="status">구글 지도에서 회사를 우클릭해 나온 좌표를 붙여넣어도 돼요.</p></fieldset><fieldset><legend>걷는 속도</legend><div id="speed"></div></fieldset>
 <label>출근 <input id="from" type="time"></label><label>퇴근 <input id="to" type="time"></label><label>12시~1시 점심시간 쉬기 <input id="lunch" type="checkbox"></label>
 <p id="err" role="alert"></p><fieldset id="wset" hidden><legend>위젯</legend><div id="sizes"><label><input type="radio" name="size" value="s" id="sz-s">꼬마</label><label><input type="radio" name="size" value="m" id="sz-m">작게</label><label><input type="radio" name="size" value="l" id="sz-l">보통</label></div><label id="ontopl">항상 다른 창 위에 <input id="ontop" type="checkbox"></label></fieldset><div class="row"><button id="hide" hidden>위젯 숨기기</button><button id="redo">오늘 갈 곳 다시 고르기</button><button id="ok" class="go">저장</button></div></dialog>
-<dialog id="dress" aria-labelledby="dtt"><h2 id="dtt">꾸미기</h2><canvas id="look" width="18" height="22" aria-hidden="true"></canvas><div class="who"></div><fieldset><legend>머리</legend><div class="sw" id="d-style"></div></fieldset><fieldset><legend>머리색</legend><div class="sw" id="d-hair"></div></fieldset><fieldset><legend>옷</legend><div class="sw" id="d-fit"></div></fieldset><fieldset><legend>옷 색</legend><div class="sw" id="d-top"></div></fieldset><div class="row"><button id="dluck">아무거나 입기</button><button id="dx" class="go">완료</button></div></dialog>
+<dialog id="dress" aria-labelledby="dtt"><h2 id="dtt">꾸미기</h2><canvas id="look" width="18" height="22" aria-hidden="true"></canvas><div class="who"></div><fieldset><legend>머리</legend><div class="sw" id="d-style"></div></fieldset><fieldset><legend>머리색</legend><div class="sw" id="d-hair"></div></fieldset><fieldset><legend>옷</legend><div class="sw" id="d-fit"></div></fieldset><fieldset><legend>옷 색</legend><div class="sw" id="d-top"></div></fieldset><fieldset><legend>바지·치마 색</legend><div class="sw" id="d-bot"></div></fieldset><fieldset><legend>소품</legend><div class="sw" id="d-acc"></div></fieldset><div class="row"><button id="dluck">아무거나 입기</button><button id="dx" class="go">완료</button></div></dialog>
 <dialog id="book" aria-labelledby="bt"><h2 id="bt"></h2><ul id="log"></ul><div class="row"><button id="bx" class="go">닫기</button></div></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -201,6 +210,54 @@ function where(lat,lon){
  return{land:!!n,n,name:n||near(SEA,lat,lon)[0],sub:`${c}에서 ${Math.round(d).toLocaleString()}km`};
 }
 
+// ── 기념일 ── 쉬는 날은 2027년 월력요항(우주항공청) 기준. off는 쉬는 날, end는 퇴근할 때 말, food는 그날 음식
+const Y=()=>new Date().getFullYear();
+const NY={n:'새해 첫날',off:1,acc:'party',food:'떡국',L:['새해 복 많이 받고\n칼퇴 많이 하세요','작심삼일 1일차','올해 목표: 건강, 칼퇴,\n그리고 칼퇴','떡국 먹고\n나이도 먹었다','새해 첫날부터\n걷는 사람 나야 나'],end:['새해 첫 퇴근!','올해도 칼퇴 가보자고']};
+const SEOL={n:'설 연휴',off:1,acc:'gat',food:'떡국',L:['세뱃돈 받던 시절이\n그립다','전 부치다 도망쳤다','결혼은 언제 하니 피해서\n걷는 중','새해 복 두 번 받기'],end:['연휴 만세']};
+const CHU={n:'추석 연휴',off:1,acc:'gat',food:'송편',L:['더도 말고 덜도 말고\n오늘만 같아라','송편 먹고 걷는 중\n(칼로리 소모)','달이 월급처럼\n꽉 찼다','보름달아 칼퇴하게 해줘'],end:['연휴 만세']};
+const SUB=n=>({n:n+' 대체공휴일',off:1,L:['대체공휴일 만든 분\n복 받으세요','월요일인데 안 바쁘다\n이게 행복이지','일요일이 두 번 온 기분'],end:['내일은 진짜 출근...']});
+const DAY={
+ '12-31':{n:'올해 마지막 날',acc:'party',cap:()=>'올해 마지막 퇴근까지',L:[()=>`${Y()}년의\n마지막 퇴근길`,'내년에 봬요\n(진짜 내년임)','이 일은 내년의 나에게\n맡기겠습니다','일 년 동안\n고생했다 나 자신','제야의 종보다\n퇴근 종이 먼저다','올해 안에 드린다고 했죠\n아직 올해입니다','새해 목표: 칼퇴','남은 연차가\n나를 보고 운다'],end:[()=>`${Y()}년 퇴근!!`,'올해도 무사히 퇴근','내년에 만나요~']},
+ '1-1':NY,'2027-2-6':SEOL,'2027-2-7':SEOL,'2027-2-8':SEOL,'2027-2-9':{...SEOL,n:'설 대체공휴일'},
+ '2-14':{n:'밸런타인데이',food:'초콜릿',L:['초콜릿은 내가 나한테\n주는 거지','사랑보다 퇴근']},
+ '3-1':{n:'삼일절',off:1,L:['대한독립 만세!','태극기 달고 나왔다'],end:['만세!']},
+ '3-14':{n:'화이트데이',food:'사탕',L:['사탕 말고 연차 주세요']},
+ '4-1':{n:'만우절',L:['저 오늘 야근하고 싶어요\n(만우절)','퇴사합니다!\n...만우절이에요','회의 취소됐대요\n(만우절)','월급 두 배래\n(만우절)']},
+ '5-1':{n:'노동절',off:1,L:['오늘은 노동자의 날\n그래서 논다','일 안 하는 게\n오늘의 일'],end:['잘 쉬었다!']},
+ '2027-5-3':SUB('노동절'),
+ '5-5':{n:'어린이날',off:1,food:'솜사탕',L:['마음만은 어린이입니다','어른이도 선물 주세요'],end:['내일의 어른 화이팅']},
+ '5-8':{n:'어버이날',L:['엄마 아빠한테\n전화했어?','효도는 카네이션보다 전화']},
+ '2027-5-13':{n:'부처님오신날',off:1,food:'비빔밥',L:['번뇌를 내려놓고 걷는 중','출근도 퇴근도\n다 마음에 달렸다'],end:['성불 직전']},
+ '6-6':{n:'현충일',off:1,L:['오늘은 조용히 걷기','감사한 마음으로 한 걸음'],end:['오늘도 고맙습니다']},
+ '7-17':{n:'제헌절',off:1,L:['칼퇴를 헌법에 넣어주세요','제헌절이 다시 쉰다\n만세'],end:['잘 쉬었다!']},
+ '2027-7-19':SUB('제헌절'),
+ '8-15':{n:'광복절',off:1,L:['대한독립 만세!','빛을 되찾은 날\n햇빛도 뜨겁다'],end:['만세!']},
+ '2027-8-16':SUB('광복절'),'2027-9-14':CHU,'2027-9-15':CHU,'2027-9-16':CHU,
+ '10-3':{n:'개천절',off:1,L:['하늘이 열린 날\n퇴근길도 열렸다'],end:['잘 쉬었다!']},
+ '2027-10-4':SUB('개천절'),
+ '10-9':{n:'한글날',off:1,L:['회의 말고 모임\n리마인드 말고 귀띔','세종대왕님 감사합니다\nASAP는 좀 그래요'],end:['잘 쉬었다!']},
+ '2027-10-11':SUB('한글날'),
+ '10-31':{n:'핼러윈',food:'호박파이',L:['무서운 얘기 해줄까?\n내일 월요일','퇴근 안 시켜주면\n장난칠 거예요']},
+ '11-11':{n:'빼빼로데이',food:'빼빼로',L:['빼빼로는\n월급처럼 얇다','하나만 주세요 진짜 하나만']},
+ '12-24':{n:'크리스마스이브',acc:'santa',food:'케이크',L:['산타도 오늘은 야근이래','선물은 칼퇴로 받을게요','루돌프야 나도 태워줘'],end:['메리 퇴근마스!']},
+ '12-25':{n:'크리스마스',off:1,acc:'santa',food:'케이크',L:['메리 크리스마스!','산타 할아버지\n연차 하나만 주세요'],end:['메리 크리스마스!']},
+ '2027-12-27':SUB('크리스마스')};
+const FIRST={n:'새해 첫 출근',acc:'party',food:'떡국',cap:()=>'새해 첫 퇴근까지',L:['새해 첫 출근!\n벌써 집에 가고 싶다','새해 복 많이 받으세요\n(오늘만 서른 번째)','올해도 잘 부탁드립니다\n(제발요)','작년에 미룬 일이\n나를 기다리고 있었다','비밀번호가\n기억 안 난다',()=>`${Y()-1}년이라고 쓰고\n지우는 중`,'새해 목표: 칼퇴\n오늘부터 1일','작심삼일도\n오늘 끝났다','올해 연차 충전 완료!\n언제 쓰지','시무식 말고\n종무식 주세요'],end:['새해 첫 퇴근!!','올해 첫 칼퇴 성공','이제 이걸 1년 더...']};
+const table=d=>{const k=`${d.getMonth()+1}-${d.getDate()}`;return DAY[`${d.getFullYear()}-${k}`]||DAY[k]||null};
+const free=d=>!!table(d)?.off||!(d.getDay()%6);
+function special(d=new Date()){ // 그 해의 첫 근무일은 '새해 첫 출근'
+ if(d.getMonth()===0&&d.getDate()<9&&!free(d)){let first=true;for(let i=1;i<d.getDate();i++)if(!free(new Date(d.getFullYear(),0,i)))first=false;if(first)return FIRST}
+ return table(d)}
+const dayAfter=n=>{const d=new Date();d.setDate(d.getDate()+n);return d}, rest=free;
+const say1=v=>typeof v==='function'?v():v;
+function dayLines(){ // 오늘 기념일 말 + 쉬는 날 전날·다음날 말
+ const t=special(),m=special(dayAfter(1)),y=special(dayAfter(-1)),x=t?t.L.map(say1):[];
+ if(m===FIRST)x.push('내일 새해 첫 출근...\n이불 밖은 위험해');
+ if(!rest(new Date())){
+  if(m?.off){x.push(`내일 ${m.n}!\n오늘만 버티자`);let n=1;while(rest(dayAfter(n+1))&&n<9)n++;if(n>2)x.push(`내일부터 ${n}일 쉰다\n으하하하`)}
+  if(rest(dayAfter(-1))&&y?.off||special(dayAfter(-2))?.off&&rest(dayAfter(-1)))if(t!==FIRST)x.push('연휴 끝...\n현실에 로그인하는 중','몸은 회사\n마음은 아직 연휴')}
+ return x}
+
 // ── 저장과 시간 ──
 let S={from:'09:00',to:'18:00',lunch:true,who:'m',speed:'real',legs:[]};
 try{S={...S,...JSON.parse(localStorage.getItem(KEY))}}catch{}
@@ -230,7 +287,7 @@ function depart(brg){
 function resume(){ // 여행 중이면 평일엔 알아서 이어 걷는다
  if(today()||!S.dest)return;const p=S.legs[S.legs.length-1];
  if(p&&p.arrive&&p.dest&&p.dest.id===S.dest.id){S.dest=null;save();return}
- if(p&&p.dest&&p.dest.id===S.dest.id&&new Date().getDay()%6)depart(0)}
+ if(p&&p.dest&&p.dest.id===S.dest.id&&!rest(new Date()))depart(0)}
 const start=()=>{if(S.fresh)return[HOME().lat,HOME().lon];const p=S.legs.filter(l=>l.date!==dkey()).pop();return p?at(p,1440):[HOME().lat,HOME().lon]};
 
 // ── 지구본 ──
@@ -323,33 +380,53 @@ const WOMAN={a:[...FT,...FB,'bbbbss..sss...','...ss.....ss..','...kk.....kkk.'],
  done:['s..vvvvvv..s..','s.vvvvvvvv.s..','ssvvsssss.vss.','.svvsesses.s..','.svvcsssscvs..','.gvvssrrsv.g..','.ggvvssssvgg..','..ggggwwggg...','...gggwggg....','...gggwggg....','...gggwggg....','...qqqqqq.....','..qqqqqqqq....','...ss..ss.....','...ss..ss.....','...kkk.kkk....']};
 const CAST={m:['남자',MAN],w:['여자',WOMAN]};
 const mc=$('me').getContext('2d');
-const HAIR=[['검정','#2b2632'],['갈색','#6b3a1f'],['금발','#e2b34c'],['빨강','#c2452f'],['핑크','#f39abc'],['파랑','#4d74dd']];
-const TOPS=[['흰색','#ffffff'],['핑크','#f07fa8'],['남색','#34457f'],['민트','#6fcfb0'],['노랑','#f6c945'],['빨강','#dd4a3f'],['검정','#3b3b46']];
-const FITS=[['base','기본'],['hood','후드티'],['suit','정장'],['pj','잠옷']];
+const HAIR=[['검정','#2b2632'],['갈색','#6b3a1f'],['금발','#e2b34c'],['빨강','#c2452f'],['핑크','#f39abc'],['파랑','#4d74dd'],['은발','#cfd3dd'],['보라','#8a5cc9'],['민트','#63c9a8']];
+const TOPS=[['흰색','#ffffff'],['핑크','#f07fa8'],['남색','#34457f'],['민트','#6fcfb0'],['노랑','#f6c945'],['빨강','#dd4a3f'],['검정','#3b3b46'],['하늘','#8cc4f2'],['보라','#9a74d6'],['초록','#3f9a5b'],['주황','#f28a3a'],['베이지','#d9bf95'],['와인','#8e2f46'],['회색','#9aa1b0']];
+const FITS=[['base','기본'],['hood','후드티'],['suit','정장'],['pj','잠옷'],['stripe','줄무늬'],['check','체크 셔츠'],['puff','패딩'],['over','멜빵바지'],['han','한복']];
+const BOTS=[['남색','#33457f'],['보라','#5b3f8c'],['청바지','#5b8fd0'],['검정','#2f2f3a'],['회색','#7d8494'],['베이지','#c9ab7c'],['갈색','#7a4f2e'],['빨강','#c93b45'],['흰색','#e9ebf2']];
+const ACCS=[['auto','날짜 따라'],['none','없음'],['glass','안경'],['sun','선글라스'],['scarf','목도리'],['id','사원증'],['party','고깔모자'],['gat','갓'],['santa','산타모자']];
 const STYLE={m:[['base','짧은 머리'],['curl','곱슬'],['bun','똥머리'],['cap','모자']],w:[['base','긴 머리'],['bob','단발'],['bun','똥머리'],['cap','모자']]};
-const LOOK0={m:{style:'base',hair:'#3a2418',fit:'base',top:'#ffffff'},w:{style:'base',hair:'#6b3a1f',fit:'base',top:'#f07fa8'}};
+const LOOK0={m:{style:'base',hair:'#3a2418',fit:'base',top:'#ffffff',bot:'#33457f',acc:'auto'},w:{style:'base',hair:'#6b3a1f',fit:'base',top:'#f07fa8',bot:'#5b3f8c',acc:'auto'}};
 const lookOf=w=>({...LOOK0[w],...(S.look&&S.look[w])});
 const DR={};
 function dressed(f,who){ // 기본 그림의 칸을 옷차림에 맞게 바꿔 색 격자로 만든다
- const L=lookOf(who),key=[f,who,L.style,L.hair,L.fit,L.top].join();if(DR[key])return DR[key];
+ const L={...lookOf(who)};if(L.acc==='auto')L.acc=special()?.acc||'none';const hat=['party','gat','santa'].includes(L.acc);if(hat&&(L.style==='bun'||L.style==='cap'))L.style=who==='w'?'bob':'base';
+ const key=[f,who,L.style,L.hair,L.fit,L.top,L.bot,L.acc].join();if(DR[key])return DR[key];
  const neck=f==='done'?7:6,hy=who==='w'?'v':'h';
  let g=CAST[who][1][f].map((row,y)=>{const tube=row.includes('o');return[...row].map((c,x)=>{
   if(c==='.')return null;
   if(c===hy){if(who==='w'&&L.style!=='base'&&L.style!=='cap'&&y>=neck)return null;if(L.style==='cap'&&y<2)return'#ff7a2f';return L.hair}
   if(tube)return PAL[c];
   if('wgt'.includes(c)){
+   if(L.fit==='stripe')return(y-neck)%2?L.top:L.top==='#ffffff'?'#3d5fa8':'#ffffff';
+   if(L.fit==='check')return x%3===0||(y-neck)%3===1?shade(L.top):L.top;
+   if(L.fit==='puff')return c==='t'||(y-neck)%2===0?shade(L.top):L.top;
+   if(L.fit==='over')return y>=neck+2&&x>=5&&x<=8||(x===5||x===8)&&y>neck-1?L.bot:L.top;
+   if(L.fit==='han')return c==='t'||(who==='w'&&c==='w')?(y-neck<2?'#ffffff':'#d8344a'):L.top;
    if(L.fit==='pj')return(x+y*2)%5?L.top:L.top==='#ffffff'?'#8fb4ea':'#ffffff';
    if(L.fit==='hood')return c==='t'||(who==='w'&&c==='w')?'#00000033':L.top;
    if(who==='m')return c==='t'?PAL.t:L.fit==='suit'&&(row[x-1]==='t'||row[x+1]==='t')?'#ffffff':L.fit==='suit'&&L.top==='#ffffff'?'#5a6379':L.top;
    return c==='g'?(L.fit==='suit'&&L.top==='#ffffff'?'#5a6379':L.top):L.top==='#ffffff'&&L.fit==='base'?'#e6e9f2':'#ffffff'}
   if('pq'.includes(c)&&L.fit==='pj')return(x+y*2)%5?L.top:L.top==='#ffffff'?'#8fb4ea':'#ffffff';
   if('pq'.includes(c)&&L.fit==='suit')return L.top==='#ffffff'?'#5a6379':L.top;
+  if('pq'.includes(c))return L.bot;
+  if(L.fit==='han'&&who==='w'&&c==='s'&&y>neck+5&&f!=='eat')return L.bot;
   return PAL[c]})});
  g=g.map(r=>r.map(c=>c==='#00000033'?shade(L.top):c));
  const row=(t,c)=>[...t].map(k=>k==='x'?c:null),up=t=>f==='done'?t.map((q,i)=>q.slice()):t;
  if(L.style==='bun')g=[row('....xxx.......',L.hair),row('....xxx.......',L.hair),...g];
  if(L.style==='curl'){g=[row('....xx.xx.x...',L.hair),...g];[[1,2],[2,2],[1,12],[3,2]].forEach(([y,x])=>{if(!g[y][x])g[y][x]=L.hair})}
  if(L.style==='cap')for(let x=8;x<13;x++)if(!g[1][x]||x>9)g[1][x]='#ff7a2f';
+ const ey=g.findIndex((q,y)=>y>1&&y<9&&q.filter(c=>c===PAL.e).length>=2);
+ if(ey>0&&(L.acc==='glass'||L.acc==='sun')){const e=g[ey].map((c,x)=>c===PAL.e?x:-1).filter(x=>x>=0),[a,b]=[e[0],e[e.length-1]];
+  if(L.acc==='sun'){for(let x=a-1;x<=b+1;x++)g[ey][x]='#1b1b22';for(const x of[a,a+1,b,b+1])if(g[ey+1][x])g[ey+1][x]='#1b1b22';g[ey][a]='#6f7fae'}
+  else for(const x of[a,b])for(const[q,v]of[[0,-1],[0,1],[-1,0],[1,0]])if(g[ey+q][x+v]&&g[ey+q][x+v]!==PAL.k)g[ey+q][x+v]='#c93b45'}
+ const nk=g.length-CAST[who][1][f].length+neck;
+ if(L.acc==='scarf'){for(let x=4;x<=9;x++)g[nk-(f==='done'?1:0)][x]='#e0443e';for(const[y,x]of[[1,4],[2,4],[3,4]])g[nk+y][x]=y===3?'#ffd84a':'#c5352f'}
+ if(L.acc==='id'){for(const y of[0,1,2])g[nk+1+y][7]='#2f6fe0';g[nk+4][7]=g[nk+4][8]='#ffffff';g[nk+3][8]=g[nk+3][7]='#ffffff'}
+ if(L.acc==='party')g=[[...'......y.......'],[...'.....rrr......'],[...'....yrryr.....']].map(q=>q.map(k=>({y:'#ffd84a',r:'#f2568a'})[k]||null)).concat(g);
+ if(L.acc==='gat')g=[[...'.....kkkk.....'],[...'.....kkkk.....'],[...'..kkkkkkkkkk..']].map(q=>q.map(k=>k==='k'?'#23232b':null)).concat(g);
+ if(L.acc==='santa')g=[[...'..ww..........'],[...'..ww.rrrr.....'],[...'...rrrrrrr....'],[...'...wwwwwwww...']].map(q=>q.map(k=>({r:'#d8323c',w:'#ffffff'})[k]||null)).concat(g);
  return DR[key]=g}
 const shade=c=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.substr(i,2),16)*.78).toString(16).padStart(2,'0')).join('');
 function sprite(f,flip,mc,who){
@@ -366,11 +443,27 @@ function line(i,t,a,b){ // 시간대와 요일에 맞는 말도 섞는다
  if(t<a+60)x.push('출근했는데 퇴근하고 싶다','아직 로딩 중입니다');
  if(t>=690&&t<720)x.push('점심 뭐 먹지','점심시간만 보고 왔다');
  if(t>=780&&t<900)x.push('식곤증이랑 싸우는 중','눈 뜨고 자는 중');
- if(t>=b-60)x.push('퇴근 1시간 전! 심장 뛴다','지금 일 주지 마세요');
- if(t>=b-10)return['가방 이미 쌌음','엉덩이 뗄 준비 완료'][i%2];
+ if(t>=b-60){const m=Math.max(1,Math.ceil(b-t)),H=m>30?[`퇴근 ${m}분 전\n심장이 뛴다`,'지금 일 주지 마세요','새 메일 안 본 눈 삽니다','바쁜 척 단축키 Alt+Tab','회의? 내일요','화장실 다녀오면\n퇴근이다',`-${m}분\n힘이 솟는다`]
+   :m>10?[`${m}분만 버티면 자유`,'가방 지퍼 살짝 열어둠','모니터는 켜져 있고\n마음은 꺼짐','신발 끈 묶는 중','지금 말 걸면\n못 들은 척할 거예요','PC 종료 버튼에\n손 올려둠',`-${m}분\n발이 저절로 걷는다`]
+   :m>1?[`${m}분!! ${m}분!!`,'가방 이미 쌌음','엉덩이 뗄 준비 완료','엘리베이터\n눈빛으로 잡는 중','지금 들어온 일은\n내일 일입니다','숨 참는 중']:['간다간다간다','뛰어!!!'];
+  if(m<=10||i%4<3)return H[i%H.length]}
  if(d===1)x.push('월요일 실화냐');if(d===5)x.push('금요일이다!!');
+ const sp=dayLines();if(sp.length&&i%5<3)return sp[(i*7+3)%sp.length];
  const my=(S.mine||'').split('\n').map(v=>v.trim().slice(0,40)).filter(Boolean),all=[...LINES,...x,...x,...my,...my];
  return all[(i*7919+3)%all.length]}
+// ── 불꽃과 색종이 ──
+const fxc=$('fx').getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;let bits=[],boom=0,fxAt=0,party=0;
+const COLS=['#ffd84a','#ff5a4a','#7ad7ff','#8cf29b','#f79ae0','#ffffff'];
+function burst(x,y,n,v){const c=COLS[Math.random()*COLS.length|0];for(let i=0;i<n;i++){const a=i/n*7+Math.random()*.3,k=v*(.55+Math.random()*.5);bits.push({x,y,u:Math.cos(a)*k,v:Math.sin(a)*k,g:70,l:1.3,s:3,c:Math.random()<.25?'#fff':c})}}
+function effects(ms,x,y,rem,h,w,tiny){ // rem: 퇴근까지 분, 음수면 퇴근 뒤
+ const dt=Math.min(.05,(ms-fxAt)/1000);fxAt=ms;const g=fxc;g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,w,h);if(still)return;
+ if(rem>0&&rem<=60){const k=rem<=1?1:rem<=10?.6:rem<=30?.3:.14;
+  if(Math.random()<k)bits.push({x:x+(Math.random()-.5)*(tiny?34:52),y:y-(tiny?4:8)-Math.random()*(tiny?30:46),u:(Math.random()-.5)*30,v:-30-Math.random()*50*(1+k),g:-10,l:.7,s:tiny?2:3,c:rem<=10?(Math.random()<.5?'#ff5a4a':'#ffd84a'):COLS[Math.random()*2|0?0:5]})}
+ if(party>ms){if(Math.random()<.5)bits.push({x:Math.random()*w,y:-6,u:(Math.random()-.5)*40,v:60+Math.random()*70,g:20,l:4,s:tiny?3:5,c:COLS[Math.random()*6|0],r:1});
+  if(ms>boom){boom=ms+350+Math.random()*600;burst(w*(.15+Math.random()*.7),h*(.12+Math.random()*.33),tiny?18:36,tiny?70:150)}}
+ for(const b of bits){b.l-=dt;b.v+=b.g*dt;b.x+=b.u*dt;b.y+=b.v*dt;if(b.r)b.u+=Math.sin(b.l*9)*4;g.globalAlpha=Math.min(1,b.l*2.2);g.fillStyle=b.c;const q=Math.round(b.s);g.fillRect(Math.round(b.x),Math.round(b.y),b.r&&Math.sin(b.l*14)>0?q:q,b.r&&Math.sin(b.l*14)>0?2:q)}
+ g.globalAlpha=1;bits=bits.filter(b=>b.l>0&&b.y<h+9);if(bits.length>420)bits.splice(0,bits.length-420)}
+
 // ── 화면 ──
 let brg=315, drag=null, off=[0,0], freed=0, sim=null, mode=S.view||'road', H=null, goalH=1, seenAt=0, last={}, eye=null;
 const SKY=[[0,'#0d1436','#26316b'],[.02,'#1d5fa8','#5fa9de'],[.55,'#176aa8','#4c9fd0'],[.85,'#7a3f7d','#e8804f'],[1,'#141a44','#6b3f7c']];
@@ -388,10 +481,10 @@ function frame(ms){
  const o=l||S,a=mins(o.from),b=mins(o.to);let pos=l?at(l,t):start();
  if(!W||ms-lastPlace>(sim?150:1000)){lastPlace=ms;W=where(...pos)}
  if(l&&W.n!==last.cn){if(last.cn!==undefined&&W.n&&W.n!=='대한민국')last.hi=ms+(sim?1100:7000);last.cn=W.n}
- const beat=Math.floor(ms/(sim?900:7000)),kind=ms<(last.hi||0)&&W.n?3:beat%3,dish=W&&W.n?(FOOD[W.n]||['현지 간식'])[Math.floor(beat/3)%(FOOD[W.n]||[0]).length]:['컵라면','참치캔','삼각김밥'][Math.floor(beat/3)%3];
+ const beat=Math.floor(ms/(sim?900:l&&b-t<=10&&b>t?12000:20000)),kind=ms<(last.hi||0)&&W.n?3:beat%3,dish=special()?.food&&beat%2?special().food:W&&W.n?(FOOD[W.n]||['현지 간식'])[Math.floor(beat/3)%(FOOD[W.n]||[0]).length]:['컵라면','참치캔','삼각김밥'][Math.floor(beat/3)%3];
  const lunch=o.lunch&&t>=720&&t<780&&a<780&&b>720, done=t>=b, before=t<a;
  // 크기와 카메라
- const w=innerWidth,h=innerHeight;if(gl.dataset.s!==w+'x'+h){gl.dataset.s=w+'x'+h;R.setSize(w,h,false);cam.aspect=w/h;for(const c of[$('map'),$('route')]){c.width=w*DPR;c.height=h*DPR}mapKey=''}
+ const w=innerWidth,h=innerHeight;if(gl.dataset.s!==w+'x'+h){gl.dataset.s=w+'x'+h;R.setSize(w,h,false);cam.aspect=w/h;for(const c of[$('map'),$('route'),$('fx')]){c.width=w*DPR;c.height=h*DPR}mapKey=''}
  const mini=w<=440&&h<=560,tiny=mini&&(w<=240||h<=270)&&!!l;document.documentElement.classList.toggle('mini',mini);document.documentElement.classList.toggle('tiny',tiny);
  const cy=tiny?h-Math.min(w*.35,64)+2:h*.47,hw=tiny?27:36,hh=tiny?63:84;
  const q0=(tiny?Math.min(w*.35,64):mini?Math.min(w*.45,h*.37):Math.min(w*.56,h*.36))*Math.tan(15*RAD)/(h/2),H0=Math.sqrt(1+q0*q0)/q0-1,K=RAD/(2*Math.tan(15*RAD));
@@ -411,20 +504,23 @@ function frame(ms){
  // 사람
  const p3=V(...pos),[x,y,seen]=pv(p3);
  const going0=l&&!before&&!done;
- const going=l&&!before&&!done&&!lunch, f=done&&l?'done':(lunch||going0&&kind===2)&&l&&W.land?'eat':!W.land?'swim':going&&Math.floor(ms/(l.speed==='fast'?200:340))%2?'a':'b';
+ const going=l&&!before&&!done&&!lunch, f=done&&l?'done':(lunch||going0&&kind===2)&&l&&W.land?'eat':!W.land?'swim':going&&Math.floor(ms/(b-t<=10?110:b-t<=60?210:l.speed==='fast'?200:340))%2?'a':'b';
  const ahead=l?pv(V(...move(l.lat,l.lon,l.brg,km+20)))[0]<x:DIRS.some(d=>d&&d[1]===brg&&brg>180);
  if(l){const k=route(l);if(endName.k!==k||endName.h!==l.n)endName={k,h:l.n,n:l.arrive?l.dest.n:where(...at(l,1440)).name,s:l.n||where(l.lat,l.lon).name}}
  drawMap(vis,W.n);drawRoute(pick?null:l,l?km/full(l):0,p3,vis,ms,[x-44,y-118,x+44,y+6],tiny);
  const flip=l&&done?false:l?(going?(last.flip=ahead):last.flip):ahead;
  sprite(f,flip,mc,S.who);
- const bob=f==='swim'||f==='done'?Math.round(Math.sin(ms/260)*3):0;
+ const hot=going0&&b-t<=60&&b-t>0,bob=f==='swim'||f==='done'?Math.round(Math.sin(ms/260)*3):hot&&!still&&b-t<=10?-Math.abs(Math.round(Math.sin(ms/110)*6)):0;
+ if(l&&done&&last.wasGoing&&(t-b<2||sim)){party=ms+(special()?.acc==='party'?26000:15000);boom=0}last.wasGoing=!!going0;
+ effects(ms,x,y,l&&!pick?(done?-1:before?999:b-t):999,h,w,tiny);
+ {const c=document.documentElement.classList;c.toggle('hurry',!!hot);c.toggle('last10',!!hot&&b-t<=10);c.toggle('home',!!(l&&done))}
  $('me').style.transform=`translate(${x-hw}px,${y-hh+bob}px)`;$('me').hidden=$('say').hidden=!seen||!!pick;
- set('say',!l?'어디로 갈까':done?(l.arrive&&beat%2?`${l.dest.n} 도착, 퇴근!`:['퇴근이다!','고생했다 나 자신','집에 간다!!'][Math.floor(beat/2)%3]):before?'아직 출근 전':kind===3?`${W.n} 입국!`:kind===2||lunch?(W.n&&W.n!=='대한민국'?`${W.n}에서 `:'')+dish+' 먹는 중':kind===0&&(W.land||beat%2)?line(Math.floor(beat/3),t,a,b):kind===1?(W.n==='대한민국'?W.name:W.n||W.name)+' 지나는 중':W.land?'뚜벅뚜벅':'어푸어푸');
+ set('say',!l?(special()?say1(special().L[Math.floor(ms/20000)%special().L.length]):'어디로 갈까'):done?(l.arrive&&beat%2?`${l.dest.n} 도착, 퇴근!`:(e=>say1(e[Math.floor(beat/2)%e.length]))(special()?.end&&beat%3?special().end:['퇴근이다!','고생했다 나 자신','집에 간다!!'])):before?'아직 출근 전':kind===3?`${W.n} 입국!`:hot&&(kind!==1||b-t<=10)?line(Math.floor(beat/(kind===1?1:2)),t,a,b):kind===2||lunch?(W.n&&W.n!=='대한민국'?`${W.n}에서 `:'')+dish+' 먹는 중':(kind===0||!W.land&&kind!==1&&special())&&(W.land||beat%2||special())?line(Math.floor(beat/3),t,a,b):kind===1?(W.n==='대한민국'?W.name:W.n||W.name)+' 지나는 중':W.land?'뚜벅뚜벅':'어푸어푸');
  const sw=$('say').offsetWidth/2+3,sh=$('say').offsetHeight+5;$('say').style.transform=`translate(calc(${Math.max(sw,Math.min(w-sw,x))}px - 50%),${mini&&!tiny&&y-hh-sh<60?y+8:Math.max(2,y-hh-sh)}px)`;
  // 글자
  const p=(t-a)/(b-a);$('stage').style.background=sky(Math.max(0,Math.min(1,p)));
- set('cap',before?'출근까지':done?'오늘 근무':sim?'빨리감기 중':'퇴근까지');
- set('left',before?clock(a-t):done?'끝!':clock(b-t));
+ set('cap',before?'출근까지':done?'오늘 근무':sim?'빨리감기 중':hot?(b-t<=1?'곧 퇴근!!':'퇴근'):special()?.cap?special().cap():'퇴근까지');
+ set('left',before?clock(a-t):done?'끝!':hot?(b-t<=10?'-'+clock(b-t).slice(3):`-${Math.ceil(b-t)}분`):clock(b-t));
  $('zroad').hidden=!l;$('zroad').setAttribute('aria-pressed',mode==='road');$('zearth').setAttribute('aria-pressed',mode==='earth');
  $('tline').hidden=!l;fit(!l||!!pick||$('set').open||$('book').open||$('dress').open);$('pin').hidden=!pick;$('pick').hidden=!!l||!!pick;$('trip').hidden=!l||!!pick;
  if(l){
@@ -437,10 +533,10 @@ function frame(ms){
 // ── 조작 ──
 function dress(){
  const L=lookOf(S.who),sw=(id,k,list,col)=>{$(id).innerHTML=list.map(([v,n])=>`<button type="button" data-v="${v}" ${col?`class="col" style="background:${v}"`:''} aria-pressed="${L[k]===v}" ${col?`aria-label="${n}"`:''}>${col?'':n}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(b)wear({[k]:b.dataset.v})}};
- sw('d-style','style',STYLE[S.who]);sw('d-hair','hair',HAIR.map(([n,c])=>[c,n]),1);sw('d-fit','fit',FITS);sw('d-top','top',TOPS.map(([n,c])=>[c,n]),1);
+ sw('d-style','style',STYLE[S.who]);sw('d-hair','hair',HAIR.map(([n,c])=>[c,n]),1);sw('d-fit','fit',FITS);sw('d-top','top',TOPS.map(([n,c])=>[c,n]),1);sw('d-bot','bot',BOTS.map(([n,c])=>[c,n]),1);sw('d-acc','acc',ACCS);
  sprite('b',false,$('look').getContext('2d'),S.who)}
 function wear(o){S.look={...S.look,[S.who]:{...lookOf(S.who),...o}};save();cast()}
-$('dluck').onclick=()=>{const p=a=>a[Math.floor(Math.random()*a.length)];wear({style:p(STYLE[S.who])[0],hair:p(HAIR)[1],fit:p(FITS)[0],top:p(TOPS)[1]})};
+$('dluck').onclick=()=>{const p=a=>a[Math.floor(Math.random()*a.length)];wear({style:p(STYLE[S.who])[0],hair:p(HAIR)[1],fit:p(FITS)[0],top:p(TOPS)[1],bot:p(BOTS)[1],acc:p(ACCS.slice(1))[0]})};
 $('dx').onclick=()=>$('dress').close();
 $('dress1').onclick=$('dress2').onclick=()=>{dress();$('dress').showModal()};
 function cast(){dress();for(const e of document.querySelectorAll('.who')){
