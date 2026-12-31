@@ -89,6 +89,34 @@ final class WalkSceneTests: XCTestCase {
         }
     }
 
+    func test요일과_시간대에_맞는_멘트() {
+        // 2027-01-04는 월요일
+        for day in 0..<5 {
+            for hour in 9..<17 {
+                let number = 368 + day
+                let (line, _) = WalkScene.usualLines(weekday: day + 2, hour: hour, dayNumber: number, minutesIn: Double(hour - 9) * 60)
+                let others = Lines.weekday.filter { $0.key != day + 2 }.values.flatMap { $0 }
+                XCTAssertFalse(others.contains(line), "\(line)은 다른 요일 멘트")
+                if hour != 9, hour != 10 { XCTAssertFalse(Lines.opening.contains(line)) }
+                if !(11..<14).contains(hour) { XCTAssertFalse(Lines.lunch.contains(line)) }
+                if !(14..<17).contains(hour) { XCTAssertFalse(Lines.afternoon.contains(line)) }
+            }
+        }
+        let week = Set((0..<5).flatMap { day in (9..<17).map { WalkScene.usualLines(weekday: day + 2, hour: $0, dayNumber: 368 + day, minutesIn: Double($0 - 9) * 60).line } })
+        XCTAssertGreaterThan(week.count, 30) // 한 주 40시간 동안 거의 겹치지 않는다
+    }
+
+    func test멘트는_말풍선에_들어간다() {
+        let lines = Lines.weekday.values.flatMap { $0 } + Lines.opening + Lines.lunch + Lines.afternoon + Lines.officeTalk + Lines.anytime
+        XCTAssertEqual(lines.count, 100)
+        XCTAssertEqual(Set(lines).count, 100)
+        for line in lines {
+            let rows = line.split(separator: "\n")
+            XCTAssertLessThanOrEqual(rows.count, 2)
+            XCTAssertTrue(rows.allSatisfy { $0.count <= 13 }, line)
+        }
+    }
+
     func test그림_데이터가_온전하다() {
         XCTAssertEqual(EarthMap.cells.count, EarthMap.columns * EarthMap.rows)
         XCTAssertLessThan(EarthMap.cells.max() ?? 99, 11)

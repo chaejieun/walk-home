@@ -80,7 +80,12 @@ struct WalkScene: Equatable {
             next = days.nextHoliday(after: shift.day).map { "\($0.name) D-\($0.days)" }
         }
 
-        saying = Self.saying(mode: shift.mode, hurry: hurry, special: special, tomorrow: days.special(days.day(shift.day, offset: 1)), slot: slot, seed: slot + number, year: days.year(of: shift.day))
+        let usual = Self.usualLines(
+            weekday: days.calendar.component(.weekday, from: shift.day), hour: hour, dayNumber: number,
+            minutesIn: date.timeIntervalSince(shift.start) / 60)
+        saying = Self.saying(
+            mode: shift.mode, hurry: hurry, special: special, tomorrow: days.special(days.day(shift.day, offset: 1)),
+            usual: usual, slot: slot, seed: slot + number, year: days.year(of: shift.day))
 
         switch shift.mode {
         case .done: pose = .done
@@ -97,7 +102,20 @@ struct WalkScene: Equatable {
         hasFireworks = shift.mode == .done || special == .newYear
     }
 
-    private static func saying(mode: WorkCalendar.Mode, hurry: Hurry, special: SpecialDay?, tomorrow: SpecialDay?, slot: Int, seed: Int, year: Int) -> String {
+    /// 평소 멘트 하나. 요일, 시간대, 아무 때나 하는 말이 한 시간씩 돌아가며 나온다
+    static func usualLines(weekday: Int, hour: Int, dayNumber: Int, minutesIn: Double) -> (line: String, isAnytime: Bool) {
+        func pick(_ lines: [String], _ index: Int) -> String { lines[abs(index) % lines.count] }
+        let turn = abs(hour + dayNumber) % 3
+        let part = hour / 3
+        if turn == 0, let lines = Lines.weekday[weekday] { return (pick(lines, dayNumber / 7 * 3 + part), false) }
+        if turn == 1 {
+            let lines = minutesIn < 90 ? Lines.opening : (11..<14).contains(hour) ? Lines.lunch : (14..<17).contains(hour) ? Lines.afternoon : Lines.officeTalk
+            return (pick(lines, dayNumber + hour), false)
+        }
+        return (pick(Lines.anytime + Lines.work + Lines.officeTalk, dayNumber * 3 + part), true)
+    }
+
+    private static func saying(mode: WorkCalendar.Mode, hurry: Hurry, special: SpecialDay?, tomorrow: SpecialDay?, usual: (line: String, isAnytime: Bool), slot: Int, seed: Int, year: Int) -> String {
         var lines: [String]
         switch mode {
         case .done:
@@ -114,10 +132,10 @@ struct WalkScene: Equatable {
                 lines = Lines.lastHour
             } else if let special {
                 lines = special.lines
-            } else if let tomorrow, tomorrow.off {
-                lines = ["내일 \(tomorrow.name)!\n오늘만 버티자"] + Lines.work
+            } else if let tomorrow, tomorrow.off, usual.isAnytime {
+                lines = ["내일 \(tomorrow.name)!\n오늘만 버티자"]
             } else {
-                lines = Lines.work
+                lines = [usual.line]
             }
         }
         return lines[abs(seed) % lines.count]
