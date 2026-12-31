@@ -162,6 +162,8 @@ enum ScenePainter {
         let last = Worker.columns - 1
         func cell(_ x: Int, _ y: Int) -> UInt32? {
             guard rows.indices.contains(y), (0...last).contains(x) else { return nil }
+            // 색이 없으면 옷과 튜브가 뭉쳐 보여서 그 사이 한 줄을 비운다
+            if mono, worker.isSwimming, y == rows.count - 4 { return nil }
             return rows[y][facesLeft ? last - x : x]
         }
         var paths: [UInt32: Path] = [:]
@@ -179,7 +181,7 @@ enum ScenePainter {
         for (color, path) in paths {
             if mono {
                 if color == Worker.ink { continue } // 눈은 비워 둔다
-                let opacity = color == Worker.skin ? 1 : color == worker.hair || color.luminance < 0.35 ? 0.35 : 0.45 + 0.45 * color.luminance
+                let opacity = color == Worker.skin ? 1 : color == Worker.ring ? 0.25 : color == worker.hair || color.luminance < 0.35 ? 0.35 : 0.45 + 0.45 * color.luminance
                 context.fill(path, with: .color(.white.opacity(opacity)))
             } else {
                 context.fill(path, with: .color(Color(hex: color)))

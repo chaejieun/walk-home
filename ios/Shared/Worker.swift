@@ -38,7 +38,10 @@ struct Worker {
     static let ink: UInt32 = 0x141A33
     static let skin: UInt32 = 0xFFCF9F
 
+    static let ring: UInt32 = 0xFF7A2F
+
     let rows: [[UInt32?]]
+    let isSwimming: Bool
     let hair: UInt32
 
     init(pose: Pose, outfit index: Int, hat: Hat?) {
@@ -52,6 +55,7 @@ struct Worker {
         let top = (hat.flatMap { WorkerPixels.hats[$0] } ?? []).map { $0.map { Self.hatColors[$0] } }
         rows = top + body
         hair = outfit.hair
+        isSwimming = pose == .swim
     }
 
     private static func color(row: [Character], x: Int, y: Int, neck: Int, pose: Pose, outfit: Outfit) -> UInt32? {

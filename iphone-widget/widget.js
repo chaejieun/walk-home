@@ -286,7 +286,8 @@ function clock(ctx, font, color, box = {}) { // iOS counts it by itself, with a 
 // The Lock Screen has no color: the same worker in shades of white, with see-through eyes.
 function tiny(d, k) { // k points for a pixel, a whole number: no seams
   const g = pixels(d.pose, d.look, d.acc), hair = pixels(d.pose, d.look, "none")[0][6], light = q => { const n = parseInt(q.slice(1), 16); return ((n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11) / 255; };
-  const data = g.flatMap(row => { const r = row.map(q => !q || q === "#141a33" ? null : q === "#ffcf9f" ? 1 : q === hair || light(q) < .35 ? .12 : Math.round((.3 + .6 * light(q)) * 20) / 20); return d.flip ? r.reverse() : r; });
+  const swim = d.pose === "swim", gap = g.length - 4; // an empty line between the clothes and the swim ring, dark and light stripes on it
+  const data = g.flatMap((row, y) => { const r = row.map(q => !q || q === "#141a33" || swim && y === gap ? null : swim && y > gap ? (q === "#ff7a2f" ? .25 : 1) : q === "#ffcf9f" ? 1 : q === hair || light(q) < .35 ? .12 : Math.round((.3 + .6 * light(q)) * 20) / 20); return d.flip ? r.reverse() : r; });
   return Dots({ data, columns: 14, gap: 0, shape: "square", color: "white", empty: "clear", width: 14 * k, height: g.length * k, label: "걷는 직장인" });
 }
 const road = p => Dots({ data: Array.from({ length: 12 }, (_, i) => i < Math.round(p * 12) ? 1 : .3), columns: 12, gap: .25, shape: "square", color: "white", width: 80, height: 6, label: "오늘 걸은 길" });
