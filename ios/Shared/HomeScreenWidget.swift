@@ -104,7 +104,7 @@ struct LockScreenWidget: View {
                 worker(pixel: 2.6)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(scene.caption).font(.pixel(13))
-                    CountdownText(scene: scene).font(.system(size: 20, weight: .heavy, design: .rounded)).monospacedDigit()
+                    CountdownText(scene: scene).font(.pixel(24)).monospacedDigit()
                     if scene.mode == .work {
                         road
                     } else {
@@ -121,7 +121,7 @@ struct LockScreenWidget: View {
                 VStack(spacing: 0) {
                     worker(pixel: 1.8)
                     CountdownText(scene: scene)
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .font(.pixel(12))
                         .monospacedDigit()
                         .multilineTextAlignment(.center)
                         .lineLimit(1)

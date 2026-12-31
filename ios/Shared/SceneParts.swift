@@ -128,7 +128,7 @@ struct CountdownPanel: View {
             Text(scene.caption)
                 .font(.pixel(captionSize))
             CountdownText(scene: scene, clock: clock)
-                .font(scene.headline == nil ? .system(size: clockSize, weight: .heavy, design: .rounded) : .pixel(clockSize))
+                .font(.pixel(clockSize))
                 .monospacedDigit()
         }
         .lineLimit(1)

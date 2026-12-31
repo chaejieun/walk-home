@@ -140,7 +140,7 @@ const wide = (t, px) => lettersWide(t) * grid(t, px);
 function words(c, t, x, y, px, wt, q, max, al = "left") { // pixel letters, y is their base line
   const s = grid(t, px, max), n = lettersWide(t) * s, p = new Path2D(); let X = al === "right" ? x - n : al === "center" ? x - n / 2 : x;
   for (const [w, rows] of letters(t)) { rows.forEach((bits, r) => { for (let i = 0; i < 12; i++) if (bits >> 11 - i & 1) { let k = i; while (k < 12 && bits >> 11 - k & 1) k++; p.rect(X + i * s, y + (r - 11) * s, (k - i) * s + .1, s + .1); i = k; } }); X += w * s; }
-  c.fillStyle = q; c.fill(p);
+  c.lettering?.(t, al === 'right' ? x - n : al === 'center' ? x - n / 2 : x, y - 11 * s, n, 12 * s); c.fillStyle = q; c.fill(p);
 }
 function panel(c, d, x, y, w, cap, big) { // caption, then the live timer (or a painted word) under it
   const [bg, ink] = boxOf(d); stepped(c, x + 2, y + 3, w, cap + big + 25, 3, "rgba(10,14,34,0.35)"); stepped(c, x, y, w, cap + big + 25, 3, bg);
@@ -274,7 +274,7 @@ function status(ctx) { // what the clock says: before work, at work, done or a d
 function facts(ctx) {
   const st = status(ctx), { mode, a, b, day } = st, now = ctx.now; YEAR = day.getFullYear();
   const sp = special(day), left = (b - now) / 60000, hot = mode === "work" && left <= 60 ? (left <= 10 ? 2 : 1) : 0;
-  const n = dayOf(day.getTime(), ctx.timeZone), slot = Math.floor(now / 1800000), trip = TRIPS[n % TRIPS.length], p = mode === "work" ? Math.round((now - a) / (b - a) * 40) / 40 : mode === "done" ? 1 : 0;
+  const n = dayOf(day.getTime(), ctx.timeZone), slot = Math.floor(now / 3600000), step = hot === 2 ? b - 600000 : hot ? b - 3600000 : Math.max(a, slot * 3600000), trip = TRIPS[n % TRIPS.length], p = mode === "work" ? Math.round((step - a) / (b - a) * 40) / 40 : mode === "done" ? 1 : 0;
   const land = LANDS[trip[4].charCodeAt(Math.min(20, Math.floor(p * 20))) - 65], hour = new Date(now).getHours();
   const tomorrow = new Date(when(now, 1, 720)), soon = special(tomorrow), specials = sp ? sp.L : [];
   let lines = mode === "rest" ? (sp ? specials : soon === FIRST ? ["내일 새해 첫 출근...\n이불 밖은 위험해"] : OFF) : mode === "done" ? sp?.end || ["퇴근이다!", "고생했다 나 자신", "집에 간다!!"] : hot === 2 ? LAST : sp ? specials : hot ? HOT : soon?.off ? [`내일 ${soon.n}!\n오늘만 버티자`, ...LINES] : LINES;
@@ -289,6 +289,19 @@ function facts(ctx) {
     sky: mode === "done" ? "done" : hot === 2 ? "red" : hot ? "late" : hour < 6 || hour >= 20 ? "night" : hour < 10 ? "morning" : "day", night: mode === "done" || hour < 6 || hour >= 20, party: mode === "done" || sp === NY, largeText: ctx.largeText };
 }
 const spoken = d => `${d.cap} ${d.big} ${d.place}. ${d.say.replace(/\n/g, " ")}`;
+function left(ctx) { // "2시간 51분", in the last hour "-43분"
+  const { mode, a, b } = status(ctx), m = Math.max(1, Math.ceil(((mode === "work" ? b : a) - ctx.now) / 60000)), h = Math.floor(m / 60);
+  return mode === "work" && m <= 60 ? `-${m}분` : [h ? h + "시간" : "", m % 60 ? m % 60 + "분" : ""].filter(Boolean).join(" ");
+}
+function pixelTime(ctx, w, h, color, box = {}) { // big pixel digits with small units. The last picture of a timeline counts by itself, in case the next one comes late
+  if (ctx.state.live) return clock(ctx, Math.min(h - 8, w / 4.2), color, { ...box, width: w, height: h });
+  const t = left(ctx), parts = t.match(/[-\d]+|[^-\d ]+/g), u = Math.max(1, Math.round(h / 38 * 3) / 3), digit = x => /\d/.test(x), gap = 2 * u;
+  const size = k => parts.reduce((n, x) => n + (lettersWide(x) + 1) * (digit(x) ? k : u) + gap, 0) + (parts.length > 2 ? 3 * u : 0);
+  let k = Math.floor((h - 3) / 11 * 3) / 3; while (k > 1 && size(k) > w) k -= 1 / 3;
+  const part = x => { const n = lettersWide(x) + 1, big = digit(x), rows = big ? 11 : 12, z = big ? k : u, data = []; for (let y = 0; y < rows; y++) for (const [m, bits] of letters(x)) for (let i = 0; i < m; i++) data.push(bits[y] >> 11 - i & 1);
+    return Dots({ data, columns: n, gap: 0, shape: "square", color, empty: "clear", width: n * z, height: rows * z, label: x }); };
+  return HStack({ align: "bottom", spacing: gap, ...box, width: w, height: h, frameAlign: "leading" }, parts.map((x, i) => i === 2 ? HStack({ padding: { leading: 3 * u } }, part(x)) : part(x)));
+}
 function clock(ctx, font, color, box = {}) { // iOS counts it by itself, with a minus sign in the last hour
   const { mode, a, b } = status(ctx), end = mode === "work" ? b : a, hot = mode === "work" && b - ctx.now <= 3600000;
   const t = Text({ timerInterval: [Math.min(ctx.now, end - 1000), end], countsDown: true, font, weight: "heavy", design: "rounded", monospacedDigit: true, color, lineLimit: 1, minScale: .6, textAlign: "leading", maxWidth: "infinity", frameAlign: "leading" });
@@ -298,13 +311,13 @@ function clock(ctx, font, color, box = {}) { // iOS counts it by itself, with a 
 function tiny(d, k) { // k points for a pixel, a whole number: no seams
   const g = pixels(d.pose, d.look, d.acc), hair = pixels(d.pose, d.look, "none")[0][6], light = q => { const n = parseInt(q.slice(1), 16); return ((n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11) / 255; };
   const swim = d.pose === "swim", gap = g.length - 4; // an empty line between the clothes and the swim ring, dark and light stripes on it
-  const data = g.flatMap((row, y) => { const r = row.map(q => !q || q === "#141a33" || swim && y === gap ? null : swim && y > gap ? (q === "#ff7a2f" ? .25 : 1) : q === "#ffcf9f" ? 1 : q === hair || light(q) < .35 ? .12 : Math.round((.3 + .6 * light(q)) * 20) / 20); return d.flip ? r.reverse() : r; });
+  const data = g.flatMap((row, y) => { const r = row.map(q => !q || q === "#141a33" || swim && y === gap ? 0 : swim && y > gap ? (q === "#ff7a2f" ? .25 : 1) : q === "#ffcf9f" ? 1 : q === hair || light(q) < .35 ? .12 : Math.round((.3 + .6 * light(q)) * 20) / 20); return d.flip ? r.reverse() : r; });
   return Dots({ data, columns: 14, gap: 0, shape: "square", color: "white", empty: "clear", width: 14 * k, height: g.length * k, label: "걷는 직장인" });
 }
 function dotted(t) { // the caption on the Lock Screen in the same pixel letters
   if (lettersWide(t) > 104) t = t.replace(/까지$/, "");
   if (lettersWide(t) > 104) return Text(t, { font: 13, weight: "semibold", lineLimit: 1, minScale: .6 });
-  const n = lettersWide(t), data = []; for (let r = 0; r < 12; r++) for (const [w, rows] of letters(t)) for (let i = 0; i < w; i++) data.push(rows[r] >> 11 - i & 1 ? 1 : null);
+  const n = lettersWide(t), data = []; for (let r = 0; r < 12; r++) for (const [w, rows] of letters(t)) for (let i = 0; i < w; i++) data.push(rows[r] >> 11 - i & 1);
   return Dots({ data, columns: n + 1, gap: 0, shape: "square", color: "white", empty: "clear", width: n + 1, height: 12, label: t });
 }
 const road = p => Dots({ data: Array.from({ length: 12 }, (_, i) => i < Math.round(p * 12) ? 1 : .3), columns: 12, gap: .25, shape: "square", color: "white", width: 80, height: 6, label: "오늘 걸은 길" });
@@ -317,29 +330,32 @@ widget = {
     dayStart: { title: "출근 시간", type: "text", default: "9:00" },
     dayEnd: { title: "퇴근 시간", type: "text", default: "18:00" },
   },
-  initialState: { look: 0 },
-  refreshMinutes: 60,
+  initialState: { look: 0, live: 0 },
+  refreshMinutes: 15,
   render(ctx) {
     const d = facts(ctx);
     return ZStack({ align: "topLeading", fullBleed: true, containerBackground: { linear: EDGE[d.sky] } },
       Canvas({ key: JSON.stringify(d), label: spoken(d) }, (c, w, h) => picture(c, w, h, d)),
       places(ctx, d).map(({ name, offset, width, height, color }) => name === "timer"
-        ? counting(ctx) ? clock(ctx, ctx.family === "small" ? 28 : ctx.family === "medium" ? 32 : ctx.family === "extraLarge" ? 48 : ctx.family === "extraWide" ? 66 : 42, color, { offset: { x: offset.x, y: offset.y + 2 }, width, height }) : null
+        ? counting(ctx) ? pixelTime(ctx, width, height - 2, color, { offset: { x: offset.x, y: offset.y + 5 } }) : null
         : Button({ action: "dress", label: "옷 갈아입기", offset }, Rectangle({ fill: "clear", width, height }))));
   },
-  timeline(ctx) { // the moments at which the picture changes: 5 at most, since a tap paints them all
-    const { a, b } = status(ctx), out = new Set([ctx.now + 3600000, a, b - 3600000, b - 600000, b, when(ctx.now, 1, 0), when(ctx.now, 1, minutes(settingsOf(ctx).dayStart, 540))]);
-    return [...out].filter(t => t > ctx.now + 1000).sort((x, y) => x - y).slice(0, 5).map(at => ({ at }));
+  timeline(ctx) { // each of the next 55 minutes while time is counted, and the later moments at which the picture changes
+    const { a, b } = status(ctx), far = [a, b - 3600000, b - 600000, b, when(ctx.now, 1, 0), when(ctx.now, 1, minutes(settingsOf(ctx).dayStart, 540))].filter(t => t > ctx.now + 1000).sort((x, y) => x - y);
+    const first = Math.ceil((ctx.now + 1000) / 60000) * 60000, near = Array.from({ length: 60 }, (_, i) => first + i * 60000), stop = near.findIndex(at => !counting({ ...ctx, now: at }));
+    if (!counting(ctx)) return far.slice(0, 5).map(at => ({ at, state: { live: 1 } }));
+    if (stop < 0) return near.map((at, i) => ({ at, state: { live: i === 59 ? 1 : 0 } }));
+    return [...near.slice(0, stop + 1), ...far.filter(at => at > near[stop]).slice(0, 2)].slice(0, 60).map((at, i) => ({ at, state: { live: i > stop ? 1 : 0 } }));
   },
   relevantNow(ctx) { const { mode, b } = status(ctx); return mode === "work" && b - ctx.now <= 3600000; },
-  actions: { dress(ctx) { ctx.state.look = (ctx.state.look + 1) % 16; } },
+  actions: { dress(ctx) { ctx.state.look = (ctx.state.look + 1) % 16; ctx.state.live = 0; } },
   extraWide: ctx => widget.render(ctx),
   lockScreen: {
     circular: ctx => { const d = facts(ctx), { mode, a, b } = status(ctx); return VStack({ spacing: 0 }, tiny(d, 2),
       counting(ctx) ? Text({ timerInterval: [Math.min(ctx.now, (mode === "work" ? b : a) - 1000), mode === "work" ? b : a], countsDown: true, font: 11, weight: "bold", design: "rounded", textAlign: "center", lineLimit: 1, minScale: .7, width: 46 }) : Text(mode === "rest" ? "휴일" : "퇴근!", { font: 12, weight: "bold" })); },
     rectangular: ctx => { const d = facts(ctx); return HStack({ spacing: 7, maxWidth: "infinity", frameAlign: "leading" }, tiny(d, 3),
       VStack({ align: "leading", spacing: 1, maxWidth: "infinity", frameAlign: "leading" }, dotted(d.cap),
-        counting(ctx) ? clock(ctx, 20) : Text(d.big, { font: 19, weight: "heavy", lineLimit: 1, minScale: .7 }),
+        counting(ctx) ? pixelTime(ctx, 100, 22, "white") : Text(d.big, { font: 19, weight: "heavy", lineLimit: 1, minScale: .7 }),
         d.mode === "work" ? road(d.p) : Text(d.next, { font: 12, color: "secondary", lineLimit: 1, minScale: .7 }))); },
     inline: ctx => { const { mode, a, b } = status(ctx); return counting(ctx) ? HStack(Text(mode === "work" ? "퇴근까지" : "출근까지"), Text({ date: mode === "work" ? b : a, style: "timer" })) : Text(mode === "rest" ? "오늘은 쉬는 날" : "퇴근 완료"); },
   },
