@@ -35,6 +35,7 @@ struct SettingsView: View {
                 .font(.subheadline)
                 Section {
                     Link("웹에서 걷기", destination: URL(string: "https://chaejieun.github.io/walk-home/")!)
+                    Link("개인정보처리방침", destination: URL(string: "https://chaejieun.github.io/walk-home/privacy.html")!)
                     LabeledContent("버전", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")
                 } header: {
                     Text("정보")
