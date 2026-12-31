@@ -32,6 +32,11 @@ struct HomeView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { store.reload() }
         }
+        #if DEBUG
+        .onAppear { // 화면을 찍을 때: 실행 인자 -sheet closet, -sheet settings
+            if let name = UserDefaults.standard.string(forKey: "sheet") { sheet = Sheet(rawValue: name) }
+        }
+        #endif
         .sheet(item: $sheet) { sheet in
             switch sheet {
             case .closet: ClosetView()
