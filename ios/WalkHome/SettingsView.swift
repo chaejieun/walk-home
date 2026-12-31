@@ -40,7 +40,7 @@ struct SettingsView: View {
                 } header: {
                     Text("정보")
                 } footer: {
-                    Text("근무 시간과 옷은 이 기기에만 저장돼요.\n지구: NASA Blue Marble · 나라 경계: Natural Earth\n공휴일: 우주항공청 2027년 월력요항")
+                    Text("근무 시간과 옷은 이 기기에만 저장돼요.\n지구: NASA Blue Marble · 나라 경계: Natural Earth\n공휴일: 우주항공청 2027년 월력요항\n글꼴: 갈무리11, 이민서 (SIL OFL 1.1)")
                 }
             }
             .navigationTitle("설정")
@@ -58,7 +58,7 @@ struct SettingsView: View {
             if isOn { store.settings.workdays.remove(weekday) } else { store.settings.workdays.insert(weekday) }
         } label: {
             Text(name)
-                .font(.system(size: 15, weight: .bold, design: .rounded))
+                .font(.pixel(15))
                 .foregroundStyle(isOn ? Color.ink : .secondary)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(PixelBox().fill(isOn ? Color.sun : Color.secondary.opacity(0.15)))

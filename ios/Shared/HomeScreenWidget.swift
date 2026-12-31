@@ -47,7 +47,7 @@ struct HomeScreenWidget: View {
             VStack(alignment: .leading, spacing: 4) {
                 RoadBar(scene: scene)
                 Text([scene.place, scene.next].compactMap { $0 }.joined(separator: " · "))
-                    .font(.system(size: 13, weight: .medium, design: .rounded))
+                    .font(.pixel(13))
                     .foregroundStyle(Color(hex: 0xDBE3FF))
                     .lineLimit(1)
             }
@@ -103,12 +103,12 @@ struct LockScreenWidget: View {
             HStack(spacing: 7) {
                 worker(pixel: 2.6)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(scene.caption).font(.system(size: 13, weight: .semibold, design: .rounded))
+                    Text(scene.caption).font(.pixel(13))
                     CountdownText(scene: scene).font(.system(size: 20, weight: .heavy, design: .rounded)).monospacedDigit()
                     if scene.mode == .work {
                         road
                     } else {
-                        Text(scene.next ?? scene.place).font(.system(size: 12, design: .rounded)).opacity(0.7)
+                        Text(scene.next ?? scene.place).font(.pixel(12)).opacity(0.7)
                     }
                 }
                 .lineLimit(1)

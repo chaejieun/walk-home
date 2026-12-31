@@ -102,6 +102,10 @@ final class WalkSceneTests: XCTestCase {
         }
     }
 
+    func test도트_글꼴이_앱에_들어_있다() {
+        XCTAssertNotNil(UIFont(name: "Galmuri11", size: 12))
+    }
+
     func test설정을_저장하고_읽는다() throws {
         let name = "WalkSceneTests"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))

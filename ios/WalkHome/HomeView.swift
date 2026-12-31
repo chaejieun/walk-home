@@ -116,21 +116,21 @@ struct WalkScreen: View {
     private var card: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text(scene.place).font(.system(size: 20, weight: .bold, design: .rounded))
+                Text(scene.place).font(.pixel(20))
                 Spacer()
                 Text("\(Int(Double(scene.trip.kilometers) * scene.progress).formatted())km")
-                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                    .font(.pixel(15))
                     .monospacedDigit()
             }
             .foregroundStyle(.white)
             RoadBar(scene: scene, size: 15)
             HStack {
                 if let next = scene.next {
-                    Text(next).font(.system(size: 15, weight: .semibold, design: .rounded)).foregroundStyle(Color.sun)
+                    Text(next).font(.pixel(15)).foregroundStyle(Color.sun)
                 }
                 Spacer()
                 Button(isPreviewing ? "멈추기" : "하루 미리보기", action: onPreview)
-                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                    .font(.pixel(15))
                     .foregroundStyle(Color.ink)
                     .padding(.horizontal, 14)
                     .frame(minHeight: 44)

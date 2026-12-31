@@ -126,9 +126,9 @@ struct CountdownPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(scene.caption)
-                .font(.system(size: captionSize, weight: .semibold, design: .rounded))
+                .font(.pixel(captionSize))
             CountdownText(scene: scene, clock: clock)
-                .font(.system(size: clockSize, weight: .heavy, design: .rounded))
+                .font(scene.headline == nil ? .system(size: clockSize, weight: .heavy, design: .rounded) : .pixel(clockSize))
                 .monospacedDigit()
         }
         .lineLimit(1)
@@ -165,7 +165,7 @@ struct Chip: View {
 
     var body: some View {
         Text(text)
-            .font(.system(size: size, weight: .bold, design: .rounded))
+            .font(.pixel(size))
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .foregroundStyle(plain ? .white : color)
@@ -184,7 +184,7 @@ struct SpeechBubble: View {
     var body: some View {
         VStack(spacing: -1) {
             Text(text)
-                .font(.system(size: size, weight: .semibold, design: .rounded))
+                .font(.pixel(size))
                 .multilineTextAlignment(.center)
                 .lineLimit(3)
                 .minimumScaleFactor(0.7)
@@ -227,7 +227,7 @@ struct RoadBar: View {
             }
             Text(scene.trip.city).foregroundStyle(Color.sun)
         }
-        .font(.system(size: size, weight: .bold, design: .rounded))
+        .font(.pixel(size))
         .lineLimit(1)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("서울에서 \(scene.trip.city)까지 \(Int(scene.progress * 100))퍼센트")

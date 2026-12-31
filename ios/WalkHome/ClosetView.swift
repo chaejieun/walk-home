@@ -33,7 +33,7 @@ private struct OutfitCard: View {
             VStack(spacing: 6) {
                 OutfitView(outfit: index).frame(height: 92)
                 Text(Outfit.all[index].name)
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .font(.pixel(13))
                     .foregroundStyle(Color.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
