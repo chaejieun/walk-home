@@ -1,0 +1,479 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A17E00000000000000000001 /* WalkHomeWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000002 /* WalkHomeWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A17E00000000000000000003 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A17E00000000000000000004 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A17E00000000000000000005;
+			remoteInfo = WalkHome;
+		};
+		A17E00000000000000000006 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A17E00000000000000000004 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A17E00000000000000000007;
+			remoteInfo = WalkHomeWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		A17E00000000000000000008 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A17E00000000000000000001 /* WalkHomeWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		A17E00000000000000000009 /* WalkHome.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WalkHome.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A17E00000000000000000002 /* WalkHomeWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = WalkHomeWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A17E0000000000000000000A /* WalkHomeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WalkHomeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A17E0000000000000000000B /* WalkHome.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WalkHome.entitlements; sourceTree = "<group>"; };
+		A17E0000000000000000000C /* WalkHomeWidget-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "WalkHomeWidget-Info.plist"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		A17E0000000000000000000D /* WalkHome */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = WalkHome;
+			sourceTree = "<group>";
+		};
+		A17E0000000000000000000E /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		A17E0000000000000000000F /* WalkHomeWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = WalkHomeWidget;
+			sourceTree = "<group>";
+		};
+		A17E00000000000000000010 /* WalkHomeTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = WalkHomeTests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A17E00000000000000000011 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A17E00000000000000000012 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A17E00000000000000000013 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A17E00000000000000000016 /* main */ = {
+			isa = PBXGroup;
+			children = (
+				A17E0000000000000000000D /* WalkHome */,
+				A17E0000000000000000000E /* Shared */,
+				A17E0000000000000000000F /* WalkHomeWidget */,
+				A17E00000000000000000010 /* WalkHomeTests */,
+				A17E00000000000000000014 /* Config */,
+				A17E00000000000000000015 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A17E00000000000000000015 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A17E00000000000000000009 /* WalkHome.app */,
+				A17E00000000000000000002 /* WalkHomeWidget.appex */,
+				A17E0000000000000000000A /* WalkHomeTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A17E00000000000000000014 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				A17E0000000000000000000B /* WalkHome.entitlements */,
+				A17E0000000000000000000C /* WalkHomeWidget-Info.plist */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A17E00000000000000000005 /* WalkHome */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A17E0000000000000000001A /* Build configuration list for PBXNativeTarget "WalkHome" */;
+			buildPhases = (
+				A17E00000000000000000017 /* Sources */,
+				A17E00000000000000000011 /* Frameworks */,
+				A17E00000000000000000018 /* Resources */,
+				A17E00000000000000000008 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A17E00000000000000000019 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A17E0000000000000000000D /* WalkHome */,
+				A17E0000000000000000000E /* Shared */,
+			);
+			name = WalkHome;
+			productName = WalkHome;
+			productReference = A17E00000000000000000009 /* WalkHome.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A17E00000000000000000007 /* WalkHomeWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A17E0000000000000000001D /* Build configuration list for PBXNativeTarget "WalkHomeWidget" */;
+			buildPhases = (
+				A17E0000000000000000001B /* Sources */,
+				A17E00000000000000000012 /* Frameworks */,
+				A17E0000000000000000001C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A17E0000000000000000000F /* WalkHomeWidget */,
+				A17E0000000000000000000E /* Shared */,
+			);
+			name = WalkHomeWidget;
+			productName = WalkHomeWidget;
+			productReference = A17E00000000000000000002 /* WalkHomeWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		A17E00000000000000000021 /* WalkHomeTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A17E00000000000000000022 /* Build configuration list for PBXNativeTarget "WalkHomeTests" */;
+			buildPhases = (
+				A17E0000000000000000001E /* Sources */,
+				A17E00000000000000000013 /* Frameworks */,
+				A17E0000000000000000001F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A17E00000000000000000020 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A17E00000000000000000010 /* WalkHomeTests */,
+			);
+			name = WalkHomeTests;
+			productName = WalkHomeTests;
+			productReference = A17E0000000000000000000A /* WalkHomeTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A17E00000000000000000004 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2640;
+				LastUpgradeCheck = 2640;
+				TargetAttributes = {
+					A17E00000000000000000021 = {
+						TestTargetID = A17E00000000000000000005;
+					};
+				};
+			};
+			buildConfigurationList = A17E00000000000000000023 /* Build configuration list for PBXProject "WalkHome" */;
+			developmentRegion = ko;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				ko,
+				Base,
+			);
+			mainGroup = A17E00000000000000000016;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A17E00000000000000000015 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A17E00000000000000000005 /* WalkHome */,
+				A17E00000000000000000007 /* WalkHomeWidget */,
+				A17E00000000000000000021 /* WalkHomeTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A17E00000000000000000018 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A17E0000000000000000001C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A17E0000000000000000001F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A17E00000000000000000017 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A17E0000000000000000001B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A17E0000000000000000001E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A17E00000000000000000020 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A17E00000000000000000005 /* WalkHome */;
+			targetProxy = A17E00000000000000000003 /* PBXContainerItemProxy */;
+		};
+		A17E00000000000000000019 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A17E00000000000000000007 /* WalkHomeWidget */;
+			targetProxy = A17E00000000000000000006 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		A17E00000000000000000024 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A17E00000000000000000025 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A17E00000000000000000026 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/WalkHome.entitlements;
+				INFOPLIST_KEY_CFBundleDisplayName = "걸어서 퇴근";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.chae.WalkHome;
+			};
+			name = Debug;
+		};
+		A17E00000000000000000027 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/WalkHome.entitlements;
+				INFOPLIST_KEY_CFBundleDisplayName = "걸어서 퇴근";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.chae.WalkHome;
+			};
+			name = Release;
+		};
+		A17E00000000000000000028 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/WalkHome.entitlements;
+				INFOPLIST_FILE = "Config/WalkHomeWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "걸어서 퇴근";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.chae.WalkHome.Widget;
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		A17E00000000000000000029 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/WalkHome.entitlements;
+				INFOPLIST_FILE = "Config/WalkHomeWidget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "걸어서 퇴근";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.chae.WalkHome.Widget;
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		A17E0000000000000000002A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.chae.WalkHomeTests;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/WalkHome.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/WalkHome";
+			};
+			name = Debug;
+		};
+		A17E0000000000000000002B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.chae.WalkHomeTests;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/WalkHome.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/WalkHome";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A17E00000000000000000023 /* Build configuration list for PBXProject "WalkHome" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A17E00000000000000000024 /* Debug */,
+				A17E00000000000000000025 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A17E0000000000000000001A /* Build configuration list for PBXNativeTarget "WalkHome" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A17E00000000000000000026 /* Debug */,
+				A17E00000000000000000027 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A17E0000000000000000001D /* Build configuration list for PBXNativeTarget "WalkHomeWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A17E00000000000000000028 /* Debug */,
+				A17E00000000000000000029 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A17E00000000000000000022 /* Build configuration list for PBXNativeTarget "WalkHomeTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A17E0000000000000000002A /* Debug */,
+				A17E0000000000000000002B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A17E00000000000000000004 /* Project object */;
+}
